@@ -31,6 +31,37 @@ const extraLayers = [
     "source-layer": "MilitarySrf",
     paint: { "fill-color": "#ffffff", "fill-opacity": 0 },
   },
+  {
+    id: "agriculturesrf_outline",
+    type: "line",
+    source: "daraa",
+    "source-layer": "AgricultureSrf",
+    paint: { "line-color": "#228833", "line-width": 2 },
+  },
+  {
+    id: "agriculturesrf_text",
+    type: "symbol",
+    source: "daraa",
+    "source-layer": "AgricultureSrf",
+    layout: { "text-field": "A" },
+  },
+  {
+    id: "settlementsrf_fill",
+    type: "fill",
+    source: "daraa",
+    "source-layer": "SettlementSrf",
+    paint: {
+      "fill-color": ["match", ["get", "kind"], "b", "#0000ff", "#ff0000"],
+      "fill-opacity": 0.5,
+    },
+  },
+  {
+    id: "settlementsrf_text",
+    type: "symbol",
+    source: "daraa",
+    "source-layer": "SettlementSrf",
+    layout: { "text-field": "S" },
+  },
 ];
 
 const entries = [
@@ -43,6 +74,22 @@ const entries = [
     id: "Outline with visible fill",
     type: "merge-group" as const,
     entries: ["militarysrf_outline_b", "militarysrf"],
+  },
+  {
+    id: "Symbol from the line",
+    type: "merge-group" as const,
+    symbol: ["agriculturesrf_outline"],
+    entries: [
+      "agriculturesrf",
+      "agriculturesrf_outline",
+      "agriculturesrf_text",
+    ],
+  },
+  {
+    id: "Symbol from an attribute",
+    type: "merge-group" as const,
+    symbol: [{ id: "settlementsrf_fill", properties: { kind: "b" } }],
+    entries: ["settlementsrf_fill", "settlementsrf_text"],
   },
 ];
 
@@ -102,6 +149,36 @@ export const InvisibleFill: Story = {
       async () => {
         const label = await findIcon(canvas, "Outline with visible fill");
         await expect(label.querySelector("svg path")).toBeNull();
+      },
+    );
+  },
+};
+
+export const ConfiguredSymbol: Story = {
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step(
+      "the symbol shows only the configured layers, also a line of a filled entry",
+      async () => {
+        const label = await findIcon(canvas, "Symbol from the line");
+        await expect(label.querySelectorAll("svg")).toHaveLength(1);
+        await expect(
+          getComputedStyle(label.querySelector("svg path") as Element).stroke,
+        ).toBe("rgb(34, 136, 51)");
+      },
+    );
+
+    await step(
+      "a layer object of the symbol sets the attributes to render it with",
+      async () => {
+        const label = await findIcon(canvas, "Symbol from an attribute");
+        await expect(label.querySelector("svg")).toBeNull();
+        const fills = [...label.querySelectorAll("div")].filter(
+          (div) => div.style.backgroundColor !== "",
+        );
+        await expect(fills).toHaveLength(1);
+        await expect(fills[0].style.backgroundColor).toBe("rgb(0, 0, 255)");
       },
     );
   },

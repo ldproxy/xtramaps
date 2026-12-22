@@ -66,6 +66,7 @@ function Group({
           id={parent.id}
           label={parent.label}
           icons={parent.entries}
+          symbol={parent.symbol}
           isControlable={isControlable}
           isSelected={isSelected}
           onSelect={onSelect}

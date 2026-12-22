@@ -10,6 +10,8 @@ export interface LayerProps {
   id: string;
   label?: string;
   icons: HydratedLayer[];
+  /** The layers to draw the symbol from, instead of the ones derived from `icons`. */
+  symbol?: HydratedLayer[];
   style: (StyleWithSpriteLoaded & { zoom?: number }) | null;
   level?: number;
   isControlable?: boolean;
@@ -22,6 +24,7 @@ function Layer({
   id,
   label,
   icons,
+  symbol,
   style,
   level = 0,
   isControlable = false,
@@ -33,14 +36,16 @@ function Layer({
     const layer = style?.layers?.[icon.index as number];
     return layer?.type === "fill" && layer.paint?.["fill-opacity"] !== 0;
   });
-  const hasRaster = icons.some(
+  const cleanIcons =
+    symbol ??
+    (hasFill
+      ? icons.filter(
+          (icon) => style?.layers?.[icon.index as number]?.type !== "line",
+        )
+      : icons);
+  const hasRaster = cleanIcons.some(
     (icon) => style?.layers?.[icon.index as number]?.type === "raster",
   );
-  const cleanIcons = hasFill
-    ? icons.filter(
-        (icon) => style?.layers?.[icon.index as number]?.type !== "line",
-      )
-    : icons;
 
   return (
     <Col xs="12" style={{ display: "flex", alignItems: "center" }}>

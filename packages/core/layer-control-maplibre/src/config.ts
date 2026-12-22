@@ -346,10 +346,19 @@ const hydrate = (
   layers: Record<string, Record<string, unknown>>,
 ): Record<string, unknown>[] => {
   return entries
-    .map((entry) => {
-      if (!validate(entry)) {
+    .map((source) => {
+      if (!validate(source)) {
         return null;
       }
+      const entry =
+        typeof source !== "string" &&
+        source.type === "merge-group" &&
+        source.symbol
+          ? {
+              ...source,
+              symbol: hydrate(source.symbol as EntryLike[], layers),
+            }
+          : source;
       if (
         typeof entry !== "string" &&
         entry.type === "merge-group" &&

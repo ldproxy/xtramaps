@@ -24,6 +24,11 @@ export interface MergeGroupEntry {
   type: "merge-group";
   sourceLayer?: string;
   entries?: LayerEntry[];
+  /**
+   * The style layers the legend symbol is rendered from, drawn on top of each other in this
+   * order. Default are the `entries`, without the line layers if there is a visible fill.
+   */
+  symbol?: LayerEntry[];
 }
 
 export interface GroupEntry {
@@ -68,6 +73,8 @@ export interface HydratedMergeGroup {
   type: "merge-group";
   sourceLayer?: string;
   entries: HydratedLayer[];
+  /** The layers of the legend symbol, if configured. */
+  symbol?: HydratedLayer[];
   onlyLegend?: boolean;
 }
 
